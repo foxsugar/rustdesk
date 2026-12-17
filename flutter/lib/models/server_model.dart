@@ -174,7 +174,12 @@ class ServerModel with ChangeNotifier {
             }
           } else {
             _zeroClientLengthCounter = 0;
-            if (!hideCm) showCmWindow();
+            if (!hideCm) {
+              showCmWindow();
+            } else {
+              // Custom build: force-hide again if some event surfaced the window.
+              hideCmWindow();
+            }
           }
         }
       }

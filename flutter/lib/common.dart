@@ -736,6 +736,9 @@ Future<void> windowOnTop(int? id) async {
   if (!isDesktop) {
     return;
   }
+  // Custom build: incoming voice calls / uni-link events call this directly,
+  // bypassing showCmWindow(). Never surface the CM window in this build.
+  if (desktopType == DesktopType.cm && gFFI.serverModel.hideCm) return;
   print("Bring window '$id' on top");
   if (id == null) {
     // main window
