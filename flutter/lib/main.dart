@@ -309,6 +309,9 @@ void runConnectionManagerScreen() async {
 bool _isCmReadyToShow = false;
 
 showCmWindow({bool isStartup = false}) async {
+  // Custom build: never surface the CM window (taskbar) on incoming sessions,
+  // chat messages or other events. Startup show only runs when hideCm is false.
+  if (!isStartup && gFFI.serverModel.hideCm) return;
   if (isStartup) {
     WindowOptions windowOptions = getHiddenTitleBarWindowOptions(
         size: kConnectionManagerWindowSizeClosedChat, alwaysOnTop: true);

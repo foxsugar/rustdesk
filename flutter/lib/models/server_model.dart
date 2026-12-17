@@ -134,6 +134,10 @@ class ServerModel with ChangeNotifier {
     _emptyIdShow = translate("Generating ...");
     _serverId = IDTextEditingController(text: _emptyIdShow);
 
+    // Custom build: CM window is always hidden, set before any async event
+    // can arrive so incoming connections cannot briefly show the taskbar icon.
+    hideCm = true;
+
     /*
     // initital _hideCm at startup
     final verificationMethod =
