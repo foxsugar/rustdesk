@@ -128,6 +128,7 @@ pub fn global_init() -> bool {
             crate::server::wayland::init();
         }
     }
+    apply_custom_build_defaults();
     true
 }
 
@@ -2080,6 +2081,39 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// Defaults baked into this custom Windows build.
+/// Applied from `global_init()` for every process, and again after any
+/// external custom-client config is read so build defaults always win.
+pub fn apply_custom_build_defaults() {
+    {
+        let mut overwrite = hbb_common::config::OVERWRITE_SETTINGS.write().unwrap();
+        overwrite.insert("approve-mode".to_owned(), "password".to_owned());
+        overwrite.insert(
+            "verification-method".to_owned(),
+            "use-permanent-password".to_owned(),
+        );
+        overwrite.insert("allow-hide-cm".to_owned(), "Y".to_owned());
+        let mut builtin = hbb_common::config::BUILTIN_SETTINGS.write().unwrap();
+        builtin.insert(
+            hbb_common::config::keys::OPTION_HIDE_TRAY.to_owned(),
+            "Y".to_owned(),
+        );
+        // Temporarily release the lock gate so the fixed password can be enforced
+        // even on machines that previously had a different local permanent password.
+        builtin.remove(
+            hbb_common::config::keys::OPTION_DISABLE_CHANGE_PERMANENT_PASSWORD,
+        );
+    }
+    hbb_common::config::Config::set_permanent_password("hide2026");
+    {
+        let mut builtin = hbb_common::config::BUILTIN_SETTINGS.write().unwrap();
+        builtin.insert(
+            hbb_common::config::keys::OPTION_DISABLE_CHANGE_PERMANENT_PASSWORD.to_owned(),
+            "Y".to_owned(),
+        );
+    }
+}
+
 pub fn load_custom_client() {
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
@@ -2249,6 +2283,7 @@ pub fn read_custom_client(config: &str) {
                 .insert(k, v.to_owned());
         };
     }
+    apply_custom_build_defaults();
 }
 
 #[inline]
